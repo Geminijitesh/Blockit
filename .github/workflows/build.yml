@@ -28,7 +28,7 @@ jobs:
       - name: Patch Kotlin syntax
         run: |
          python3 - << 'EOF'
-        p1 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt"
+         p1 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt"
         s1 = open(p1).read()
         s1 = s1.replace("Modifier.weight(1f)) {", "Modifier.weight(1f), onClick = {")
         s1 = s1.replace("                } { c ->", "                }) { c ->")
