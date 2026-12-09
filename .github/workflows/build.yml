@@ -25,7 +25,20 @@ jobs:
 
       - name: Unzip project archive
         run: unzip -o "respiro_blockit_launcher_android (3).zip"
-
+      - name: Patch Kotlin syntax
+        run: |
+        python3 - << 'EOF'
+        p1 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt"
+        s1 = open(p1).read()
+        s1 = s1.replace("Modifier.weight(1f)) {", "Modifier.weight(1f), onClick = {")
+        s1 = s1.replace("                } { c ->", "                }) { c ->")
+        open(p1, "w").write(s1)
+        p2 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/root/RhythmAndProgressSheet.kt"
+        s2 = open(p2).read()
+        s2 = s2.replace("val r = size.minDimension * 0.40f", "val r = minOf(size.width, size.height).toFloat() * 0.40f", 1)
+        open(p2, "w").write(s2)
+        EOF
+        
       - name: Build Debug APK
         working-directory: respiro-blockit-android
         run: gradle assembleDebug --no-daemon
