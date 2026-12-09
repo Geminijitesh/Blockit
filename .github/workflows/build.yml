@@ -27,7 +27,7 @@ jobs:
         run: unzip -o "respiro_blockit_launcher_android (3).zip"
       - name: Patch Kotlin syntax
         run: |
-          python3 - << 'EOF'
+         python3 - << 'EOF'
         p1 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt"
         s1 = open(p1).read()
         s1 = s1.replace("Modifier.weight(1f)) {", "Modifier.weight(1f), onClick = {")
