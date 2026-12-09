@@ -1,48 +1,29 @@
-name: Build Debug APK
+name: Build blockit APK
 
 on:
   push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Unzip project archive
+      - name: Unzip project
         run: unzip -o "respiro_blockit_launcher_android (3).zip"
       - name: Patch Kotlin syntax
-        run: |
-         python3 - << 'EOF'
-         p1 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt"
-        s1 = open(p1).read()
-        s1 = s1.replace("Modifier.weight(1f)) {", "Modifier.weight(1f), onClick = {")
-        s1 = s1.replace("                } { c ->", "                }) { c ->")
-        open(p1, "w").write(s1)
-        p2 = "respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/root/RhythmAndProgressSheet.kt"
-        s2 = open(p2).read()
-        s2 = s2.replace("val r = size.minDimension * 0.40f", "val r = minOf(size.width, size.height).toFloat() * 0.40f", 1)
-        open(p2, "w").write(s2)
-        EOF
-        
+        run: python3 -c "p1='respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt'; s1=open(p1).read().replace('Modifier.weight(1f)) {', 'Modifier.weight(1f), onClick = {').replace('                } { c ->', '                }) { c ->'); open(p1,'w').write(s1); p2='respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/root/RhythmAndProgressSheet.kt'; s2=open(p2).read().replace('val r = size.minDimension * 0.40f', 'val r = minOf(size.width, size.height).toFloat() * 0.40f', 1); open(p2,'w').write(s2)"
       - name: Build Debug APK
         working-directory: respiro-blockit-android
         run: gradle assembleDebug --no-daemon
-
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
