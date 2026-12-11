@@ -17,13 +17,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unzip project
-        run: unzip -o "respiro_blockit_launcher_android (3).zip"
-      - name: Patch Kotlin syntax
-        run: python3 -c "import re; p1='respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/blockit/BlockitHubScreen.kt'; s1=open(p1).read(); s1=re.sub(r'(DockTabButton\([^\n]+Modifier\.weight\(1f\))\) \{', r'\1, onClick = {', s1).replace('                } { c ->', '                }) { c ->'); open(p1,'w').write(s1); p2='respiro-blockit-android/app/src/main/java/com/respiroblockit/launcher/ui/root/RhythmAndProgressSheet.kt'; s2=open(p2).read().replace('val r = size.minDimension * 0.40f', 'val r = minOf(size.width, size.height).toFloat() * 0.40f', 1); open(p2,'w').write(s2)"
-      - name: Build Debug APK
-        working-directory: respiro-blockit-android
-        run: gradle assembleDebug --no-daemon
+       - name: Unzip project
+         run: |
+           rm -rf respiro-blockit-android
+           mkdir -p respiro-blockit-android
+           ZIP_FILE=$(ls -t blockit_*.zip | head -n 1)
+           echo "Building from: $ZIP_FILE"
+           unzip -o "$ZIP_FILE" -d respiro-blockit-android
+       - name: Build Debug APK
+         working-directory: respiro-blockit-android
+         run: gradle assembleDebug --no-daemon
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
