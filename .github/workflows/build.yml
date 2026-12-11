@@ -17,16 +17,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-       - name: Unzip project
-         run: |
-           rm -rf respiro-blockit-android
-           mkdir -p respiro-blockit-android
-           ZIP_FILE=$(ls -t blockit_*.zip | head -n 1)
-           echo "Building from: $ZIP_FILE"
-           unzip -o "$ZIP_FILE" -d respiro-blockit-android
-       - name: Build Debug APK
-         working-directory: respiro-blockit-android
-         run: gradle assembleDebug --no-daemon
+      - name: Unzip project
+        run: |
+          rm -rf respiro-blockit-android
+          mkdir -p respiro-blockit-android
+          ZIP_FILE=$(ls -t blockit_*.zip | head -n 1)
+          echo "Building from: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d respiro-blockit-android
+      - name: Build Debug APK
+        working-directory: respiro-blockit-android
+        run: gradle assembleDebug --no-daemon
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
